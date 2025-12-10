@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Main Menu -->
+    <menuitem id="menu_ai_query_root"
+              name="AI Intelligence"
+              sequence="10"
+              web_icon="ai_business_intelligence,static/description/icon.png"/>
+
+    <!-- Query Menu -->
+    <menuitem id="menu_ai_query_queries"
+              name="Ask AI"
+              parent="menu_ai_query_root"
+              action="action_ai_query"
+              sequence="10"/>
+    
+    <!-- Configuration Menu -->
+    <menuitem id="menu_ai_query_config"
+              name="Configuration"
+              parent="menu_ai_query_root"
+              sequence="100"
+              groups="base.group_system"/>
+</odoo>

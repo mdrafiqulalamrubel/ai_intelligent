@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AI Query Form View -->
+    <record id="view_ai_query_form" model="ir.ui.view">
+        <field name="name">ai.query.form</field>
+        <field name="model">ai.query</field>
+        <field name="arch" type="xml">
+            <form string="AI Business Query">
+                <header>
+                    <button name="action_process_query" 
+                            string="Ask AI" 
+                            type="object" 
+                            class="oe_highlight"
+                            invisible="state in ['processing', 'done']"/>
+                    <button name="action_process_query" 
+                            string="Re-process" 
+                            type="object"
+                            invisible="state not in ['done', 'error']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,processing,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Query name (auto-generated)"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ai_provider" widget="radio"/>
+                            <field name="api_key" password="True" 
+                                   placeholder="Enter your API key here"/>
+                            <field name="analysis_depth" widget="radio"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="include_text_data"/>
+                            <field name="compare_external"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Question" name="question">
+                            <group>
+                                <field name="question" 
+                                       placeholder="Ask anything about your business data...&#10;&#10;Examples:&#10;- What are the common themes in my customer feedback?&#10;- Compare my sales performance with industry benchmarks&#10;- Which projects have the most descriptive issues?&#10;- Analyze the reasons for employee time off requests&#10;- What do my high-value CRM opportunities have in common?&#10;- Compare internal sales metrics with external market data&#10;- What patterns do you see in task descriptions?&#10;- Analyze customer names and identify key accounts"
+                                       nolabel="1"
+                                       widget="text"
+                                       options="{'height': 200}"/>
+                            </group>
+                        </page>
+                        
+                        <page string="AI Answer" name="answer">
+                            <group>
+                                <field name="answer" 
+                                       nolabel="1"
+                                       widget="text"
+                                       options="{'height': 400}"
+                                       readonly="1"/>
+                            </group>
+                            <group invisible="not error_message">
+                                <field name="error_message" 
+                                       nolabel="1"
+                                       widget="text"
+                                       readonly="1"/>
+                            </group>
+                        </page>
+                        
+                        <page string="Help &amp; Setup" name="help">
+                            <group>
+                                <group string="Setup Instructions">
+                                    <div>
+                                        <h3>Groq API (Recommended - Free)</h3>
+                                        <ol>
+                                            <li>Go to <a href="https://console.groq.com" target="_blank">console.groq.com</a></li>
+                                            <li>Sign up for free account</li>
+                                            <li>Generate an API key</li>
+                                            <li>Add it to: Settings → Technical → System Parameters</li>
+                                            <li>Key: <code>ai_query.groq_api_key</code></li>
+                                            <li>Value: Your API key</li>
+                                        </ol>
+                                        
+                                        <h3>HuggingFace API (Alternative)</h3>
+                                        <ol>
+                                            <li>Go to <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co/settings/tokens</a></li>
+                                            <li>Create a free account</li>
+                                            <li>Generate an access token</li>
+                                            <li>Enter it in the API Key field above</li>
+                                        </ol>
+                                    </div>
+                                </group>
+                                
+                                <group string="Example Questions">
+                                    <div>
+                                        <h3>Numerical Analysis</h3>
+                                        <ul>
+                                            <li>What is my total sales revenue this month?</li>
+                                            <li>How many tasks were completed in the last 30 days?</li>
+                                            <li>Compare project progress across teams</li>
+                                        </ul>
+                                        
+                                        <h3>Text Analysis</h3>
+                                        <ul>
+                                            <li>What are the common themes in task descriptions?</li>
+                                            <li>Analyze the reasons employees give for time off</li>
+                                            <li>What do my high-value leads have in common?</li>
+                                            <li>Summarize the descriptions of my top CRM opportunities</li>
+                                            <li>What products appear most frequently in recent orders?</li>
+                                        </ul>
+                                        
+                                        <h3>Comparative Analysis (Internal vs External)</h3>
+                                        <ul>
+                                            <li>How does my sales growth compare to industry benchmarks?</li>
+                                            <li>Is my employee turnover rate normal for my industry?</li>
+                                            <li>Compare my CRM conversion rates with market standards</li>
+                                            <li>How do my invoice payment terms compare to industry norms?</li>
+                                        </ul>
+                                        
+                                        <h3>Combined Analysis</h3>
+                                        <ul>
+                                            <li>Identify my top customers by revenue and analyze their order patterns</li>
+                                            <li>Which departments have the highest time off and what are the reasons?</li>
+                                            <li>Compare task completion rates with task descriptions complexity</li>
+                                            <li>Analyze overdue invoices - who owes what and for how long?</li>
+                                        </ul>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>                
+            </form>
+        </field>
+    </record>
+
+    <!-- AI Query list View -->
+    <record id="view_ai_query_list" model="ir.ui.view">
+        <field name="name">ai.query.list</field>
+        <field name="model">ai.query</field>
+        <field name="arch" type="xml">
+            <list string="AI Queries">
+                <field name="name"/>
+                <field name="question"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="ai_provider"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'processing'"
+                       decoration-danger="state == 'error'"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- AI Query Search View -->
+    <record id="view_ai_query_search" model="ir.ui.view">
+        <field name="name">ai.query.search</field>
+        <field name="model">ai.query</field>
+        <field name="arch" type="xml">
+            <search string="Search AI Queries">
+                <field name="name"/>
+                <field name="question"/>
+                <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
+                <filter string="Processing" name="processing" domain="[('state','=','processing')]"/>
+                <filter string="Done" name="done" domain="[('state','=','done')]"/>
+                <filter string="Error" name="error" domain="[('state','=','error')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="AI Provider" name="group_provider" context="{'group_by':'ai_provider'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by':'create_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- AI Query Action -->
+    <record id="action_ai_query" model="ir.actions.act_window">
+        <field name="name">AI Business Intelligence</field>
+        <field name="res_model">ai.query</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ask AI about your business data
+            </p>
+            <p>
+                Query your HR, Projects, CRM, Sales, and Invoice data using natural language.
+                Get AI-powered insights and analytics instantly.
+            </p>
+        </field>
+    </record>
+</odoo>
